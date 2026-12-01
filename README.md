@@ -1,76 +1,64 @@
-# Prism Window
+<p align="center">
+  <img src="Resources/AppIcon.png" width="96" alt="">
+</p>
 
-Prism Window is a macOS menu bar app that moves the focused window to the correct display using user-defined rules.
+<h1 align="center">Prism Window</h1>
 
-## Features
+<p align="center">
+  Give each Mac app a home display.<br>
+  Move the focused window from the menu bar, or let a rule place it when you switch apps.
+</p>
 
-- Rule-based window placement per app
-- Fullscreen or windowed placement rules
-- Auto-apply when an app becomes frontmost
-- Multiple named setup profiles for the same physical display arrangement
-- Manual move UI in the menu bar
-- Remove the focused app's rule directly from the menu bar for the current display setup and profile
-- Visual display layout picker
-- Settings UI for editing rules, profiles, and display setups
+<p align="center">
+  <a href="https://github.com/mohnya-org/PrismWindow/releases/latest"><strong>Download for macOS</strong></a>
+  &nbsp;·&nbsp; macOS 14 or later
+</p>
 
-## Installation and Updates
+## Move a window from the menu bar
 
-Download the app from [GitHub Releases](https://github.com/mohnya-org/PrismWindow/releases/latest).
-Official builds support automatic updates. Use “Automatically check for updates” or
-“Check for Updates…” in the menu bar panel.
+Open Prism Window from the menu bar and click a display in the map. The map mirrors your monitor arrangement, so moving a window to the lower screen is as simple as clicking the lower rectangle. With **Auto-apply rules on focus** enabled, a move also saves that destination for the focused app.
+
+<p align="center">
+  <img src="docs/screenshots/menu-bar.png" width="400" alt="Prism Window menu bar panel with Zed on the upper display and a second display below it">
+</p>
+
+## Give an app a rule
+
+Open **Settings… → Rules**, select an app in the sidebar, then click its destination display. Choose **Fullscreen** if you want the app to fill that screen. In the setup below, switching to Zed places its window fullscreen on the Dell monitor, while Discord is assigned to the Sidecar display.
+
+![Rules settings showing Zed selected, Fullscreen enabled, and apps assigned to the Dell and Sidecar displays](docs/screenshots/settings.png)
+
+Rules belong to a **profile** for the connected display arrangement. Keep a Work and a Presentation profile for the same desk, then switch profiles to change which rules apply. To clear just the focused app’s assignment, use the × on its display in the menu panel.
+
+## Getting started
+
+1. Download the latest release and open **Prism Window**. [GitHub Releases](https://github.com/mohnya-org/PrismWindow/releases/latest)
+2. Click its menu bar icon and choose **Grant Access**. Enable Prism Window under **System Settings → Privacy & Security → Accessibility** so it can read and move windows. Everyday use requires only Accessibility.
+3. Focus a window, open the menu panel again and click its destination display.
+
+Official builds include **Automatically check for updates** and **Check for Updates…** in the menu panel.
+
+## How fullscreen moves work
+
+Prism Window uses the macOS Accessibility API to reposition and resize ordinary windows. For a fullscreen move, it exits fullscreen, moves the window, then re-enters fullscreen when the rule calls for it. macOS public APIs offer no direct transfer between fullscreen Spaces. Some apps restrict resizing or fullscreen changes, and Space transitions, Mission Control or Stage Manager can leave a momentary snapshot on the original display.
 
 ## Development
 
-Build and launch the app from source:
+Quit any running copy of Prism Window, then build and open the app bundle. The bundle includes the Sparkle framework required at launch.
 
-```bash
+```sh
 ./scripts/build-app.sh
 open ".build/release/Prism Window.app"
 ```
 
-Use the app bundle for local testing: it includes the Sparkle framework required at runtime. `swift run PrismWindow` does not bundle that framework and can fail to launch. Quit any running copy of Prism Window before opening the newly built app.
+Local builds use ad-hoc signing and hide update controls unless an update feed is configured. Official builds use Developer ID signing and Apple notarization. Signing, notarization and update-feed instructions are in the [release guide](docs/RELEASING.md).
 
-Local builds use ad-hoc signing and are not notarized. Official distribution builds use
-Developer ID signing and Apple notarization. Automatic updates are not configured in local
-builds or forks, and update controls are hidden. No update service or signing secrets are
-required to build and run the app locally.
+### Refresh the screenshots
 
-## Permissions
+With Prism Window running on macOS, focus the app you want to feature and run the following command. The script opens the menu panel, captures it, opens **Settings… → Rules** and captures the settings window. The images reflect your current apps, rules and display names.
 
-- Accessibility: required for reading and moving windows
-- Screen Recording: not required
+```sh
+swift scripts/capture-screenshots.swift
+```
 
-## How It Works
-
-Prism Window uses the macOS Accessibility API to move windows between displays.
-
-For normal windows, Prism Window updates the window position and size directly.
-
-For fullscreen windows, Prism Window uses a public-API fallback flow:
-
-1. Exit fullscreen
-2. Move the window to the target display
-3. Re-enter fullscreen if required
-
-This keeps the app compatible with direct distribution and avoids private CGS APIs, but it is not a true Space-to-Space transfer.
-
-## Display Setup Profiles
-
-Rules are organized in two layers:
-
-- Physical display setup: the currently connected monitor arrangement
-- Setup profile: a named rule set for that arrangement, such as `Work`, `Home`, or `Presentation`
-
-You can keep multiple profiles for the same display setup and switch which one auto-applies.
-
-## Limitations
-
-- Some apps refuse `AXFullScreen` toggling or window resize operations
-- Fullscreen moves use a fallback flow, so stale snapshots or residual animations can sometimes remain on the source display
-- Stage Manager, Mission Control, and Space transitions can affect perceived behavior
-- Public APIs do not provide a true Space-to-Space fullscreen move
-
-## Maintainer Documentation
-
-Official release, signing, notarization, and update-feed procedures are documented in
-[Release Maintenance](docs/RELEASING.md).
+The capture terminal needs Accessibility to operate the controls and Screen Recording to save the two windows. Review the PNGs in `docs/screenshots/` before publishing.
